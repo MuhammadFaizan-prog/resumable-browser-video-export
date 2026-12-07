@@ -1,9 +1,11 @@
 # Security policy
 
-## Private staging
+## Report a vulnerability privately
 
-This repository is private. For a security concern during private testing, contact the maintainer through the private channel where you received the beta. Do not post vulnerability details to public issues. Do not send credentials, customer media, personal paths, or unredacted logs. Include the SDK version, browser and OS, affected feature, and impact, using synthetic media where possible.
+Use GitHub’s [private vulnerability report form](https://github.com/MuhammadFaizan-prog/resumable-browser-video-export/security/advisories/new). You’ll need to sign in to GitHub. Please don’t post security details in a public issue.
 
-## Public release gate
+Include the SDK version, browser and operating system, affected feature, and observed impact. If a small example helps, use synthetic media. Don’t attach credentials, customer footage, personal paths, or unredacted logs.
 
-If a public launch is approved, enable GitHub's private vulnerability reporting and verify that a signed-in non-maintainer can open the report form before advertising it as the reporting channel. This reporting route is not active during private staging.
+## Scope
+
+This policy covers the Resumable Browser Video Export SDK. For issues in a host editor or third-party dependency, follow that project’s security policy. The SDK is currently pre-release.
