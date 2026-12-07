@@ -2,37 +2,45 @@
 
 **Close the browser mid-export. Reopen the project. Pick up from saved progress.**
 
-Resumable Browser Video Export is a TypeScript SDK for teams building web-based video editors. It saves completed export segments locally, verifies which ones still match the project, and renders only what’s missing. It’s not a standalone editor: your app owns the timeline, media, and rendering.
+A TypeScript SDK for browser-based video editors. It saves completed export segments on-device, validates them when the project reopens, and asks the editor to render only the segments that can’t be reused.
 
-> **Pre-release.** This repository contains the product and security documentation. The SDK is not published to npm yet.
+[Getting started](#getting-started) · [How recovery works](#how-recovery-works) · [Test results](#what-we-tested) · [Security](SECURITY.md)
 
-## How it works
+> [!NOTE]
+> **Pre-release.** This is the public documentation repository. The SDK isn’t on npm yet, and there’s no public install command.
 
-1. **Export.** Your editor renders a video in segments. The SDK saves completed segments and their checkpoint metadata in browser storage.
-2. **Reopen.** The editor restores the same project in the same browser profile and on the same site. The SDK checks saved segments against the current export plan and skips missing, damaged, or incompatible segments.
-3. **Resume.** The editor renders the remaining work and assembles the final MP4. If nothing saved is safe to reuse, the export starts fresh rather than mixing old and new output.
+## Getting started
 
-## What we verified
+**Trying it for the first time?** If you have the private beta ZIP, start with `checkpoint-lab/README.md`. The Lab walks you through installing the exact beta, interrupting a four-second export, reopening Chrome, and downloading the finished MP4. It uses pre-encoded sample chunks: it tests recovery and delivery, not rendering speed.
 
-| Tested workflow | Observed result |
+**Adding it to an editor?** Use the package README included with the beta. The core entry point manages export plans and checkpoints. The optional MP4 adapter assembles H.264 video and AAC audio. Your app still owns the timeline, source media, rendering, and save UI.
+
+## How recovery works
+
+| Step | What happens |
 | --- | --- |
-| Windows Chrome, real editor, forced browser close | Reused 30 of 120 frames. Decoded video and audio matched the uninterrupted export for this clip. |
-| Linux Chrome, five-minute 1080p fixture, browser restart | Reused 4,500 of 9,000 frames. The finished video decoded and the audio matched the uninterrupted export. |
-| Windows Chrome, failed file save | Retried the download without re-encoding. |
-| Windows Chrome, same export in two tabs | The second tab could not replace the active export’s settings or clear its checkpoints while it was rendering or saving. |
+| **Save** | Completed render segments and their checkpoint metadata are stored locally. |
+| **Check** | On the same site and browser profile, the SDK checks what still matches. Missing, damaged, or incompatible segments aren’t reused. |
+| **Resume** | The editor renders only what’s missing. The MP4 adapter assembles the output. If nothing matches, the export starts fresh. |
 
-These are results from specific test runs, not speed or pixel-identity guarantees. The save-retry and multi-tab checks describe the tested editor integration.
+The browser does not keep rendering while it’s closed.
 
-## Integration and compatibility
+## What we tested
 
-- **Core SDK:** plan an export, inspect recovery progress, and manage checkpoints. The core entry point does not require the optional codec dependencies.
-- **Optional MP4 adapter:** tested with H.264 video at 30 fps and AAC-LC stereo audio at 48 kHz.
-- **Browser requirements:** a secure origin and browser support for origin-private file storage (OPFS), IndexedDB, and Web Locks. Resume requires the same browser profile and origin, with the project and its source media still available.
-- **Support scope:** this beta has verified recovery on Chrome for Windows and Linux. Safari, macOS, iOS, and other browsers are not verified for this beta.
-- **Data handling:** the SDK has no built-in upload or telemetry. Checkpoints are local, can be cleared or evicted, and are not a backup.
+| Scenario | Result |
+| --- | --- |
+| **First-time setup** · Chrome on Linux | Fresh install, forced exit, restart: 60 of 120 frames reused. The four-second download matched the uninterrupted run’s decoded video and audio. |
+| **Real editor** · Chrome on Windows | Forced exit and restart: 30 of 120 frames reused. Decoded video and audio matched for this clip. Saving again after a failed handoff didn’t require re-encoding. |
+| **Five-minute fixture** · Chrome on Linux | 4,500 of 9,000 frames reused. The finished video decoded and the decoded audio matched the uninterrupted run. |
 
-## Security and license
+These are specific test results, not speed or pixel-identity guarantees. Safari, macOS, iOS, and other browsers are not verified for this beta.
 
-See the [security policy](SECURITY.md) for the private reporting channel. Please don’t post security details in a public issue.
+## Requirements and limits
 
-[MIT License](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md)
+- Use a secure origin with OPFS, IndexedDB, and Web Locks. Resume on the same origin and browser profile, with the project and source media still available.
+- The MP4 adapter was tested with H.264 at 30 fps and AAC-LC stereo at 48 kHz.
+- The SDK has no built-in uploads or telemetry. Browser storage can be cleared or evicted, so checkpoints are not a backup.
+
+## Support and license
+
+[Report a product issue](https://github.com/MuhammadFaizan-prog/resumable-browser-video-export/issues) · [Report a vulnerability privately](SECURITY.md) · [MIT License](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md)
