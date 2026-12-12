@@ -1,0 +1,3 @@
+# Contributing
+Open an issue with a small synthetic reproduction. Report exact package version, browser/version, OS, protocol/origin type, and whether resume happens in the same browser profile. Please do not attach customer media, credentials, crash dumps or local profile data. Use SECURITY.md for vulnerabilities.
+Run npm ci with lifecycle scripts disabled, npm run typecheck, and npm test. Add a regression test for bug fixes. Test the exact packed tarball from a clean consumer project for changes affecting exports or packaging. Do not make browser compatibility, codec distribution or recovery speed claims beyond the observed evidence. See support and integration docs.

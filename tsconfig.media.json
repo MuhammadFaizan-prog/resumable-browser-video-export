@@ -1,0 +1,16 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "lib": [
+      "ES2022",
+      "ESNext.Disposable",
+      "DOM",
+      "DOM.AsyncIterable"
+    ],
+    "skipLibCheck": true
+  },
+  "include": [
+    "src/avc-mp4.ts"
+  ],
+  "exclude": []
+}

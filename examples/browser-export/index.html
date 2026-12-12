@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Resumable browser export example</title>
+  <h1>Resume a browser export</h1>
+  <p>Export a 4-second animated storyboard with a stereo sound track. This demo does not upload media.</p>
+  <button id="check">Check saved progress</button>
+  <button id="export" disabled>Export MP4</button>
+  <label><input id="hold" type="checkbox"> Pause after the first saved segment</label>
+  <button id="continue" hidden>Continue rendering</button>
+  <button id="stop" disabled>Stop attempt</button>
+  <p role="status" id="status">Checking browser storage capability…</p>
+  <a id="download" hidden download="storyboard.mp4">Download verified MP4</a>
+  <button id="release" hidden>Dismiss result</button>
+  <p id="delivery-note" hidden>After your browser finishes saving, dismiss this result to release the staged file.</p>
+  <script type="module" src="/app.ts"></script>
+</html>

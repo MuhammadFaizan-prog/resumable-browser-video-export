@@ -1,0 +1,73 @@
+<!DOCTYPE html><meta charset="utf-8"><title>Real media, package-owned assembly test</title><main><h1>Package-owned AVC MP4 assembly</h1><button id="run">Assemble verified video</button><pre id="status" role="status"></pre></main>
+<script type="module">
+import { Input } from 'mediabunny';
+import { exportAvcMp4, sweepAvcMp4Stages } from '../dist/avc-mp4.js';
+const profile={renderer:'fixture-libx264-v1',encoder:'pinned-aac-v1',width:640,height:360,fps:{numerator:30,denominator:1},
+   sampleRate:48000,channels:2,container:'mp4',videoCodec:'avc',audioCodec:'aac',bitrate:4000000,audioBitrate:128000};
+const plan={projectId:'pack-mux-test', exportId:'two-segments', profile, segments:[
+  {id:'s0',startFrame:0,endFrameExclusive:60,dependencyKey:'licensed-a'},
+  {id:'s1',startFrame:60,endFrameExclusive:120,dependencyKey:'licensed-b'},
+]};
+async function run({short=false,fps=30,maxOutputBytes,lowRate=false,long=false}={}){
+ const last=short?3:4;
+ const trace=[];
+ const input={...plan,profile:{...profile,fps:{numerator:fps,denominator:1},bitrate:lowRate?100000:profile.bitrate}};
+ if(long)input.segments=[plan.segments[0],{...plan.segments[1],endFrameExclusive:18030}];
+ const output=await exportAvcMp4(input,{
+   ...(maxOutputBytes?{maxOutputBytes}:{}),
+   async renderSegment(segment){
+     const response=await fetch(new URL('./media-assets/segment-'+segment.id.slice(1)+'.mp4',import.meta.url));
+     if(!response.ok)throw Error('Missing fixture');
+     return response.blob();
+   },
+   async mixAudio(emit){
+     for(let second=0;second<last;second++){
+       const buf=new AudioBuffer({length:48000,sampleRate:48000,numberOfChannels:2});
+       for(let channel=0;channel<2;channel++){
+         const samples=buf.getChannelData(channel);
+         for(let i=0;i<samples.length;i++)samples[i]=0.16*Math.sin(2*Math.PI*(channel?660:440)*(second+i/48000));
+       }
+       await emit(buf);
+     }
+   },
+   onCheckpoint(x){trace.push({id:x.segment.id,source:x.source,reused:x.reusedFrames,rendered:x.renderedFrames});},
+ });
+ const stageDir=await (await navigator.storage.getDirectory()).getDirectoryHandle('rve-product-mp4-v1').catch(()=>null);
+ const staged=[];
+ if(stageDir) for await(const sub of stageDir.values()) {
+   if(sub.kind==='directory') for await(const key of sub.keys())staged.push(key);
+ }
+ if(output.kind==='completed'){
+   const object=URL.createObjectURL(output.artifact);
+   const link=document.createElement('a');
+   link.href=object;link.download='product-assembled.mp4';
+   link.click();
+   window.releaseArtifact=async()=>{URL.revokeObjectURL(object);await output.release();};
+ }
+ return {kind:output.kind, trace, staged,
+   ...(output.kind==='completed'?{artifactBytes:output.artifact.size,rendered:output.renderedFrames,reused:output.reusedFrames}:{}),
+   ...(output.kind==='failed'?{stage:output.stage,error:String(output.error),cleanup:String(output.cleanupError),limit:output.error?.limit}:{})};
+}
+window.verifyTransientRead=async()=>{
+ const cold=await run();
+ if(cold.kind!=='completed') throw Error('could not seed media: '+JSON.stringify(cold));
+ await window.releaseArtifact();
+ const original=Input.prototype.getPrimaryVideoTrack;
+ let injected=0;
+ const fault=new Error('Temporary media reader fault');
+ Input.prototype.getPrimaryVideoTrack=function(...args){
+   if(injected++===0) return Promise.reject(fault);
+   return original.apply(this,args);
+ };
+ let stopped;
+ try { stopped=await run(); }
+ finally { Input.prototype.getPrimaryVideoTrack=original; }
+ if(stopped.kind==='completed') await window.releaseArtifact();
+ const retry=await run();
+ if(retry.kind==='completed') await window.releaseArtifact();
+ return {stopped,retry};
+};
+window.run=run;
+window.sweepStages=(force=false)=>sweepAvcMp4Stages(plan,force?{discardUndelivered:true}:{});
+document.querySelector('#run').onclick=async()=>{document.querySelector('#status').textContent=JSON.stringify(await run(),null,2);};
+</script>
