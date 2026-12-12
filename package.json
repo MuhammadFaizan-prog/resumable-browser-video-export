@@ -1,0 +1,70 @@
+{
+  "name": "resumable-browser-video-export",
+  "version": "0.1.0-rc.5",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./avc-mp4": {
+      "types": "./dist/avc-mp4.d.ts",
+      "default": "./dist/avc-mp4.js"
+    }
+  },
+  "files": [
+    "dist",
+    "SUPPORT.md",
+    "SECURITY.md",
+    "CHANGELOG.md",
+    "THIRD_PARTY_NOTICES.md",
+    "examples/browser-export",
+    "INTEGRATION.md"
+  ],
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.media.json --noEmit",
+    "build": "tsc -p tsconfig.json && tsc -p tsconfig.media.json",
+    "test": "npm run build && node --test test/*.test.mjs"
+  },
+  "devDependencies": {
+    "@mediabunny/aac-encoder": "1.55.3",
+    "mediabunny": "1.55.3",
+    "typescript": "5.9.3"
+  },
+  "peerDependencies": {
+    "@mediabunny/aac-encoder": "1.55.3",
+    "mediabunny": "1.55.3"
+  },
+  "peerDependenciesMeta": {
+    "mediabunny": {
+      "optional": true
+    },
+    "@mediabunny/aac-encoder": {
+      "optional": true
+    }
+  },
+  "description": "Resume interrupted video exports in browser-based editors. Save finished segments locally and reuse them after a restart.",
+  "license": "MIT",
+  "keywords": [
+    "video-export",
+    "webcodecs",
+    "mp4",
+    "opfs",
+    "checkpoint",
+    "browser-video-editor"
+  ],
+  "author": "Muhammad Faizan",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/MuhammadFaizan-prog/resumable-browser-video-export.git"
+  },
+  "homepage": "https://github.com/MuhammadFaizan-prog/resumable-browser-video-export#readme",
+  "bugs": {
+    "url": "https://github.com/MuhammadFaizan-prog/resumable-browser-video-export/issues"
+  },
+  "publishConfig": {
+    "access": "public",
+    "tag": "next",
+    "registry": "https://registry.npmjs.org/"
+  }
+}
