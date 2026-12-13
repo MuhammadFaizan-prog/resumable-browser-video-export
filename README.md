@@ -2,6 +2,10 @@
 
 **Give your video editor a Resume export button.** RVE is a JavaScript and TypeScript library for developers building video editors that run in a browser.
 
+**[▶ Watch the RVE launch video (0:35)](https://www.youtube.com/watch?v=K8TH4x4R-1k)**
+
+[![Watch the RVE demo on YouTube. The editor has saved 60 frames and offers to resume the export.](docs/rve-launch.png)](https://www.youtube.com/watch?v=K8TH4x4R-1k)
+
 Imagine a four-second video split into two parts. Your editor finishes the first two seconds, then the tab closes. When the user reopens the project, RVE checks that the saved part still matches. If it does, the editor only renders the last two seconds. It then combines both parts with the full audio track to make one MP4.
 
 **What survives a restart?** A *checkpoint* is a finished part of the video saved on the device. Rendering stops when the browser closes. The user needs the same site, browser profile, project and source files. RVE saves a second local copy in case the first file goes missing. If neither copy passes the checks, the editor renders that part again. Clearing site data can remove all progress. Keep your normal export option available.
